@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acta-gama-v3';
+const CACHE_NAME = 'acta-gama-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -23,13 +23,30 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const req = event.request;
+  const isHtml = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+
+  if (isHtml) {
+    // Siempre intentar la versión más reciente desde GitHub; si no hay señal, usar caché
+    event.respondWith(
+      fetch(req).then((resp) => {
+        if (resp && resp.status === 200) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+        }
+        return resp;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((resp) => {
+      return fetch(req).then((resp) => {
         if (!resp || resp.status !== 200 || resp.type === 'opaque') return resp;
         const copy = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return resp;
       }).catch(() => caches.match('./index.html'));
     })

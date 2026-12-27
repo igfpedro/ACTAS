@@ -1806,39 +1806,68 @@
     if (!clonedPage) return;
     clonedPage.classList.add('exporting-png');
 
-    // Reemplazar inputs y textareas por bloques de texto reales para evitar recortes de html2canvas
-    clonedPage.querySelectorAll('input[type="text"], textarea').forEach(el => {
+    // Asegurar que ningún contenedor recorte el texto al capturar PNG
+    clonedPage.querySelectorAll('.rounded-box, .info-box, .info-row, .info-cell, .datos-grid, .datos-col, .section-body, .field-inline').forEach(box => {
+      box.style.overflow = 'visible';
+      if (box.classList.contains('info-row') || box.classList.contains('rounded-box')) {
+        box.style.height = 'auto';
+      }
+    });
+
+    // Reemplazar cada input/textarea por un <div> de texto plano con alto y padding holgados
+    const liveInputs = Array.from(document.querySelectorAll('#actaPage input[type="text"], #actaPage textarea'));
+    const clonedInputs = Array.from(clonedPage.querySelectorAll('input[type="text"], textarea'));
+    clonedInputs.forEach((el, idx) => {
+      const liveEl = liveInputs[idx] || el;
+      const val = liveEl.value || '';
       const cs = clonedDoc.defaultView ? clonedDoc.defaultView.getComputedStyle(el) : null;
       const isArea = el.tagName === 'TEXTAREA';
       const mirror = clonedDoc.createElement('div');
       mirror.className = 'png-text-mirror';
-      mirror.textContent = el.value || '';
+      mirror.textContent = val || '\u00A0';
+
       if (cs) {
         mirror.style.fontFamily = cs.fontFamily;
         mirror.style.fontSize = cs.fontSize;
         mirror.style.fontWeight = cs.fontWeight;
-        mirror.style.color = cs.color;
+        mirror.style.color = val ? cs.color : 'transparent';
         mirror.style.textAlign = cs.textAlign;
         mirror.style.textTransform = cs.textTransform;
-        mirror.style.lineHeight = isArea ? cs.lineHeight : '1.35';
-        mirror.style.padding = cs.padding;
-        mirror.style.width = isArea ? '100%' : '100%';
-        mirror.style.minHeight = isArea ? cs.height : '1.35em';
         mirror.style.boxSizing = 'border-box';
+        mirror.style.width = '100%';
+        mirror.style.minWidth = '0';
+        mirror.style.overflow = 'visible';
+        mirror.style.whiteSpace = isArea ? 'pre-wrap' : 'normal';
+        mirror.style.wordBreak = 'break-word';
+
         if (isArea) {
+          mirror.style.display = 'block';
+          mirror.style.lineHeight = '22px';
+          mirror.style.padding = '1px 4px 6px 4px';
+          mirror.style.minHeight = cs.height;
+          mirror.style.height = 'auto';
           mirror.style.backgroundImage = cs.backgroundImage;
           mirror.style.backgroundSize = cs.backgroundSize;
           mirror.style.backgroundRepeat = cs.backgroundRepeat;
         } else {
-          mirror.style.border = cs.border;
-          mirror.style.borderRadius = cs.borderRadius;
-          mirror.style.background = cs.backgroundColor;
-          mirror.style.display = 'flex';
-          mirror.style.alignItems = 'center';
-        }
-        if (el.classList.contains('folio-input')) {
-          mirror.style.borderBottom = 'none';
-          mirror.style.minHeight = '1.4em';
+          mirror.style.display = 'block';
+          mirror.style.lineHeight = '1.45';
+          mirror.style.padding = '1px 4px 4px 4px';
+          mirror.style.minHeight = '20px';
+          mirror.style.height = 'auto';
+          if (el.classList.contains('datos-input')) {
+            mirror.style.border = cs.border;
+            mirror.style.borderRadius = cs.borderRadius;
+            mirror.style.background = '#ffffff';
+            mirror.style.padding = '3px 6px 5px 6px';
+            mirror.style.minHeight = '24px';
+          }
+          if (el.classList.contains('folio-input')) {
+            mirror.style.border = 'none';
+            mirror.style.borderBottom = 'none';
+            mirror.style.padding = '0 4px 3px 4px';
+            mirror.style.fontSize = cs.fontSize;
+          }
         }
       }
       el.parentNode.replaceChild(mirror, el);
