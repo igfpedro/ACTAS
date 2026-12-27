@@ -846,11 +846,30 @@
     border-color: transparent !important;
     color: inherit !important;
   }
+  .page.exporting-png .rounded-box,
+  .page.exporting-png .info-box,
+  .page.exporting-png .datos-grid {
+    overflow: visible !important;
+  }
+  .page.exporting-png .png-text-mirror {
+    display: block;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: visible;
+  }
+  .page.exporting-png .chk-item,
+  .page.exporting-png .chk-item span,
+  .page.exporting-png .radio-pill,
+  .page.exporting-png .dmg-chip,
+  .page.exporting-png .section-bar {
+    line-height: 1.3 !important;
+    overflow: visible !important;
+  }
 
-  /* Print styles — exact 2-column Letter copy on 1 single page */
+  /* Print styles — exact 2-column US Letter fit (guaranteed 1 single page, no zoom quirks) */
   @page {
     size: letter portrait;
-    margin: 4mm;
+    margin: 5mm;
   }
   @media print {
     html, body {
@@ -858,6 +877,8 @@
       margin: 0 !important;
       padding: 0 !important;
       width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
@@ -866,52 +887,58 @@
     }
     .workspace {
       padding: 0 !important;
+      margin: 0 !important;
       display: block !important;
     }
     .page {
-      width: 207mm !important;
-      max-width: 207mm !important;
+      width: 204mm !important;
+      max-width: 204mm !important;
       margin: 0 auto !important;
-      padding: 1.5mm 2mm 0 !important;
+      padding: 0 !important;
       box-shadow: none !important;
       border-radius: 0 !important;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
-      zoom: 0.90;
+      zoom: 1 !important;
     }
     .doc-header {
-      grid-template-columns: 155px 1fr !important;
+      grid-template-columns: 150px 1fr !important;
       gap: 10px !important;
-      margin-bottom: 6px !important;
+      margin-bottom: 3px !important;
     }
     .logo-wrap img {
-      max-width: 145px !important;
+      max-width: 140px !important;
     }
     .title-block h1 {
-      font-size: 20px !important;
-      padding-right: 165px !important;
+      font-size: 19px !important;
+      padding-right: 160px !important;
     }
     .dots {
-      margin: 3px 0 2px !important;
-      padding-right: 165px !important;
+      margin: 2px 0 1px !important;
+      padding-right: 160px !important;
+    }
+    .dots span {
+      width: 5px !important;
+      height: 5px !important;
     }
     .folio-row {
       padding-left: 16% !important;
-      font-size: 15px !important;
+      font-size: 14px !important;
     }
     .folio-input {
       border-bottom: none !important;
-      font-size: 13.5px !important;
+      font-size: 13px !important;
+      padding: 0 3px !important;
     }
     .top-row-1 {
       grid-template-columns: 1.5fr 1.6fr !important;
       gap: 10px !important;
-      margin-bottom: 5px !important;
+      margin-bottom: 3px !important;
     }
     .top-row-2 {
       grid-template-columns: 3.1fr 1fr !important;
       gap: 8px !important;
-      margin-bottom: 6px !important;
+      margin-bottom: 3px !important;
     }
     .vehicle-meta {
       grid-template-columns: 1fr 1.15fr 1fr !important;
@@ -919,81 +946,126 @@
     }
     .top-row-3 {
       grid-template-columns: 1fr 1fr !important;
-      gap: 12px !important;
-      margin-bottom: 4px !important;
+      gap: 10px !important;
+      margin-bottom: 3px !important;
     }
     .rounded-box {
-      min-height: 24px !important;
-      padding: 2px 8px !important;
+      min-height: 20px !important;
+      padding: 1px 6px !important;
+    }
+    .rounded-box label, .vehicle-meta label {
+      font-size: 9.5px !important;
+    }
+    .type-item {
+      font-size: 11px !important;
+    }
+    .big-chk {
+      width: 14px !important;
+      height: 14px !important;
+      font-size: 11px !important;
+    }
+    .legend-bar {
+      font-size: 9.5px !important;
+      gap: 10px !important;
     }
     .columns {
       display: grid !important;
       grid-template-columns: 1fr 1fr !important;
-      gap: 10px !important;
+      gap: 8px !important;
       align-items: start !important;
     }
     .col-head {
-      padding: 2px 0 !important;
-      margin-bottom: 3px !important;
-      font-size: 10.5px !important;
+      padding: 1.5px 0 !important;
+      margin-bottom: 2px !important;
+      font-size: 9.5px !important;
+    }
+    .info-box {
+      margin-bottom: 1px !important;
     }
     .info-row {
-      min-height: 22px !important;
+      min-height: 19px !important;
+    }
+    .info-cell {
+      padding: 1px 5px !important;
     }
     .info-cell label {
-      font-size: 9.2px !important;
+      font-size: 8.8px !important;
     }
     .inline-input {
-      font-size: 10.5px !important;
-      padding: 1px 3px !important;
+      font-size: 9.5px !important;
+      padding: 0 2px !important;
+    }
+    .fuel-opt {
+      font-size: 8.8px !important;
+      padding: 0 3px !important;
     }
     .section-bar {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
       background: #1f2937 !important;
       color: #fff !important;
-      font-size: 9.2px !important;
-      padding: 2px 4px !important;
+      font-size: 8.5px !important;
+      padding: 1.5px 4px !important;
       margin-top: 2px !important;
     }
     .section-body {
-      padding: 4px 5px 5px !important;
+      padding: 3px 4px !important;
+    }
+    .check-grid-general {
+      gap: 2px 4px !important;
     }
     .check-grid-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       gap: 3px 3px !important;
     }
     .chk-item {
-      font-size: 8.1px !important;
-      gap: 3px !important;
+      font-size: 7.7px !important;
+      gap: 2.5px !important;
     }
     .chk-box {
-      width: 11px !important;
-      height: 11px !important;
-      min-width: 11px !important;
-      font-size: 9.5px !important;
+      width: 10px !important;
+      height: 10px !important;
+      min-width: 10px !important;
+      font-size: 8.5px !important;
     }
     .chk-sub {
-      font-size: 7.2px !important;
+      font-size: 6.8px !important;
+    }
+    .panel-opts {
+      top: calc(100% + 2px) !important;
+      left: 0 !important;
+      gap: 3px !important;
     }
     .radio-pill {
-      font-size: 7.3px !important;
+      font-size: 6.8px !important;
+      gap: 2px !important;
+    }
+    .radio-dot {
+      width: 7px !important;
+      height: 7px !important;
     }
     .damage-legend {
-      padding: 2px 2px 2px !important;
-      margin-bottom: 2px !important;
+      padding: 1.5px 2px !important;
+      margin-bottom: 1.5px !important;
     }
     .dmg-chip {
-      font-size: 8.2px !important;
-      padding: 1px 3px !important;
+      font-size: 7.8px !important;
+      padding: 0 2px !important;
     }
     .dmg-chip.active {
       background: transparent !important;
       border-color: transparent !important;
       color: inherit !important;
     }
+    .dmg-sym-box {
+      width: 12px !important;
+      height: 12px !important;
+      font-size: 9px !important;
+    }
     .diagram-stage img {
-      max-height: 138px !important;
+      max-height: 118px !important;
+      width: auto !important;
+      max-width: 100% !important;
       object-fit: contain !important;
       margin: 0 auto !important;
     }
@@ -1002,43 +1074,47 @@
       print-color-adjust: exact !important;
     }
     .obs-textarea {
-      height: 60px !important;
-      line-height: 12px !important;
-      font-size: 9.2px !important;
+      height: 48px !important;
+      line-height: 9.5px !important;
+      font-size: 8.6px !important;
+      padding: 1px 3px !important;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 11px,
-        #4b5563 11px,
-        #4b5563 12px
+        transparent 8.5px,
+        #4b5563 8.5px,
+        #4b5563 9.5px
       ) !important;
     }
     .datos-grid {
       grid-template-columns: 1fr 1fr !important;
     }
     .datos-col {
-      padding: 3px 6px 4px !important;
+      padding: 2.5px 5px 3px !important;
     }
     .datos-col h4 {
-      font-size: 8.8px !important;
-      margin-bottom: 1.5px !important;
+      font-size: 8.4px !important;
+      margin-bottom: 1px !important;
     }
     .datos-label {
-      font-size: 8.2px !important;
-      margin: 1.5px 0 1px !important;
+      font-size: 7.8px !important;
+      margin: 1px 0 1px !important;
     }
     .datos-input {
-      font-size: 9px !important;
-      padding: 1.5px 4px !important;
+      font-size: 8.6px !important;
+      padding: 1px 3px !important;
+    }
+    .sig-row {
+      margin: 2px 0 1px !important;
     }
     .sig-pad-wrap {
       background: transparent !important;
-      height: 36px !important;
+      height: 29px !important;
     }
     .doc-footer {
-      margin-top: 4px !important;
-      font-size: 7px !important;
-      line-height: 1.2 !important;
+      margin-top: 3px !important;
+      font-size: 6.7px !important;
+      line-height: 1.15 !important;
     }
   }
 </style>
@@ -1725,6 +1801,68 @@
     window.print();
   });
 
+  function prepareCloneForPng(clonedDoc) {
+    const clonedPage = clonedDoc.getElementById('actaPage');
+    if (!clonedPage) return;
+    clonedPage.classList.add('exporting-png');
+
+    // Reemplazar inputs y textareas por bloques de texto reales para evitar recortes de html2canvas
+    clonedPage.querySelectorAll('input[type="text"], textarea').forEach(el => {
+      const cs = clonedDoc.defaultView ? clonedDoc.defaultView.getComputedStyle(el) : null;
+      const isArea = el.tagName === 'TEXTAREA';
+      const mirror = clonedDoc.createElement('div');
+      mirror.className = 'png-text-mirror';
+      mirror.textContent = el.value || '';
+      if (cs) {
+        mirror.style.fontFamily = cs.fontFamily;
+        mirror.style.fontSize = cs.fontSize;
+        mirror.style.fontWeight = cs.fontWeight;
+        mirror.style.color = cs.color;
+        mirror.style.textAlign = cs.textAlign;
+        mirror.style.textTransform = cs.textTransform;
+        mirror.style.lineHeight = isArea ? cs.lineHeight : '1.35';
+        mirror.style.padding = cs.padding;
+        mirror.style.width = isArea ? '100%' : '100%';
+        mirror.style.minHeight = isArea ? cs.height : '1.35em';
+        mirror.style.boxSizing = 'border-box';
+        if (isArea) {
+          mirror.style.backgroundImage = cs.backgroundImage;
+          mirror.style.backgroundSize = cs.backgroundSize;
+          mirror.style.backgroundRepeat = cs.backgroundRepeat;
+        } else {
+          mirror.style.border = cs.border;
+          mirror.style.borderRadius = cs.borderRadius;
+          mirror.style.background = cs.backgroundColor;
+          mirror.style.display = 'flex';
+          mirror.style.alignItems = 'center';
+        }
+        if (el.classList.contains('folio-input')) {
+          mirror.style.borderBottom = 'none';
+          mirror.style.minHeight = '1.4em';
+        }
+      }
+      el.parentNode.replaceChild(mirror, el);
+    });
+  }
+
+  async function captureActaCanvas(page) {
+    page.classList.add('exporting-png');
+    try {
+      return await window.html2canvas(page, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: 1080,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: prepareCloneForPng
+      });
+    } finally {
+      page.classList.remove('exporting-png');
+    }
+  }
+
   document.getElementById('btnExportPng').addEventListener('click', async () => {
     const page = document.getElementById('actaPage');
     if (typeof window.html2canvas !== 'function') {
@@ -1732,15 +1870,8 @@
       return;
     }
     showToast('Generando imagen PNG...');
-    page.classList.add('exporting-png');
     try {
-      const canvas = await window.html2canvas(page, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        logging: false,
-        windowWidth: 1020
-      });
+      const canvas = await captureActaCanvas(page);
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
       const pat = (state.patente || 'acta').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -1753,8 +1884,6 @@
       showToast('Imagen PNG descargada');
     } catch (_) {
       showToast('No se pudo generar el PNG; usa Imprimir / PDF');
-    } finally {
-      page.classList.remove('exporting-png');
     }
   });
 
@@ -1791,15 +1920,8 @@
 
     // En celulares/navegadores compatibles, compartir la imagen PNG directamente
     if (typeof window.html2canvas === 'function' && navigator.share && navigator.canShare) {
-      page.classList.add('exporting-png');
       try {
-        const canvas = await window.html2canvas(page, {
-          scale: 2,
-          backgroundColor: '#ffffff',
-          useCORS: true,
-          logging: false,
-          windowWidth: 1020
-        });
+        const canvas = await captureActaCanvas(page);
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         if (blob) {
           const file = new File([blob], filename, { type: 'image/png' });
@@ -1815,8 +1937,6 @@
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-      } finally {
-        page.classList.remove('exporting-png');
       }
     }
 
