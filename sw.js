@@ -1,4 +1,4 @@
-const CACHE_NAME = 'acta-gama-v7';
+const CACHE_NAME = 'acta-gama-v8';
 const ASSETS = [
   './',
   './index.html',
