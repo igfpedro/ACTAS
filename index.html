@@ -804,6 +804,169 @@
     gap: 8px;
   }
 
+  /* Botón discreto de ayuda (?) */
+  .btn-help {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    background: #1f2937;
+    border: 1px solid #4b5563;
+    color: #e5e7eb;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-help:hover {
+    background: #374151;
+    color: #fff;
+  }
+
+  /* Aviso suave en campos con fecha/hora inválida (solo en pantalla) */
+  @media screen {
+    .input-warn {
+      background: #fef3c7 !important;
+      box-shadow: inset 0 -2px 0 #d97706 !important;
+      border-radius: 3px;
+    }
+  }
+  .folio-input::placeholder {
+    color: #9ca3af;
+    font-weight: 500;
+  }
+  .page.exporting-png .folio-input::placeholder {
+    color: transparent !important;
+  }
+  @media print {
+    .folio-input::placeholder {
+      color: transparent !important;
+    }
+    .input-warn {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+
+  /* Modal de ayuda y avisos */
+  .help-list {
+    margin: 8px 0 10px;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #1f2937;
+    line-height: 1.45;
+  }
+  .help-list li {
+    margin-bottom: 5px;
+  }
+  .help-note {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 6px 0 14px;
+    font-style: italic;
+  }
+  .warn-list {
+    margin: 8px 0 14px;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #92400e;
+    line-height: 1.45;
+  }
+
+  /* Modal de firma ampliada para celular */
+  .sig-modal-card {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .sig-modal-card h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: #111827;
+  }
+  .sig-modal-sub {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .sig-modal-pad {
+    border: 1.5px solid #374151;
+    border-radius: 8px;
+    background: #fcfdff;
+    width: 100%;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .sig-modal-pad canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .sig-modal-baseline {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 34px;
+    border-bottom: 1px dashed #cbd5e1;
+    pointer-events: none;
+  }
+  .sig-modal-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Toolbar compacta en pantallas móviles */
+  @media screen and (max-width: 720px) {
+    .toolbar {
+      padding: 6px 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .toolbar-left {
+      flex: 0 0 auto;
+      gap: 6px;
+    }
+    .brand-pill {
+      display: none;
+    }
+    .toolbar-right {
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 5px;
+      padding-bottom: 1px;
+    }
+    .toolbar-right::-webkit-scrollbar {
+      display: none;
+    }
+    .toolbar-right .btn {
+      font-size: 11px;
+      padding: 5px 8px;
+      flex-shrink: 0;
+    }
+    .btn-help {
+      width: 26px;
+      height: 26px;
+      font-size: 12px;
+    }
+  }
+
   /* Responsive (solo pantalla, nunca impresión) */
   @media screen and (max-width: 820px) {
     .columns {
@@ -1125,6 +1288,7 @@
 <div class="toolbar">
   <div class="toolbar-left">
     <span class="brand-pill">Gama Mobility · Acta Editable</span>
+    <button type="button" class="btn-help" id="btnHelp" title="Guía rápida" aria-label="Guía rápida">?</button>
 
   </div>
   <div class="toolbar-right">
@@ -1149,7 +1313,7 @@
         <div class="dots"><span></span><span></span><span></span><span></span></div>
         <div class="folio-row">
           <span>Nº</span>
-          <input type="text" class="folio-input" id="folio" data-field="folio" value="008160" aria-label="Número de folio">
+          <input type="text" class="folio-input" id="folio" data-field="folio" value="" placeholder="N° acta o nombre..." aria-label="Número de acta o referencia">
         </div>
       </div>
     </div>
@@ -1230,6 +1394,59 @@
     <div class="modal-actions">
       <button type="button" class="btn" id="btnCancelClear">Cancelar</button>
       <button type="button" class="btn btn-danger" id="btnConfirmClear">Sí, limpiar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Guía Rápida (?) -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal-card" style="max-width:440px;">
+    <h3>Guía rápida — Acta Gama Mobility</h3>
+    <ul class="help-list">
+      <li><b>Casillas:</b> Toca cada recuadro para alternar entre <b>/</b> (Sí), <b>X</b> (No) y en blanco (No aplica).</li>
+      <li><b>Daños del vehículo:</b> Elige <b>O Abolladura</b>, <b>— Raya</b> o <b>X Picadura</b> en la leyenda y toca sobre el vehículo. Para quitar una marca, tócala directamente.</li>
+      <li><b>Firmas:</b> Dibuja con el dedo o mouse. En celular puedes tocar <b>Ampliar</b> (o el recuadro de firma) para firmar más cómodo en pantalla grande.</li>
+      <li><b>Guardar:</b> Respalda los cambios en tu dispositivo (además se guarda automáticamente).</li>
+      <li><b>Compartir:</b> Envía el acta por WhatsApp o Gmail junto al nombre o número escrito en <b>N°</b>.</li>
+      <li><b>Descargar PNG:</b> Guarda una imagen completa del acta para enviar a clientes.</li>
+      <li><b>Imprimir / PDF:</b> Ajustado a una hoja <b>Letter</b> (ideal desde computador).</li>
+      <li><b>Limpiar todo:</b> Borra el acta para empezar una nueva.</li>
+    </ul>
+    <p class="help-note">Tus datos se guardan solo en tu dispositivo; nadie más los ve hasta que compartes el acta.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="btnCloseHelp">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Aviso Suave (no bloqueante) -->
+<div class="modal-backdrop" id="warnModal">
+  <div class="modal-card" style="max-width:420px;">
+    <h3>Antes de continuar</h3>
+    <p style="margin-bottom:6px;">Se detectaron estos detalles (puedes continuar igual si lo necesitas):</p>
+    <ul class="warn-list" id="warnList"></ul>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnWarnBack">Volver a revisar</button>
+      <button type="button" class="btn btn-primary" id="btnWarnProceed">Continuar igual</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Firma Ampliada (móvil / táctil) -->
+<div class="modal-backdrop" id="sigModal">
+  <div class="sig-modal-card">
+    <h3 id="sigModalTitle">Firma</h3>
+    <p class="sig-modal-sub">Dibuja tu firma cómodamente con el dedo o mouse. Al aplicar, se ajustará al recuadro del acta.</p>
+    <div class="sig-modal-pad">
+      <canvas id="sigModalCanvas"></canvas>
+      <div class="sig-modal-baseline"></div>
+    </div>
+    <div class="sig-modal-actions">
+      <button type="button" class="btn" id="btnSigModalClear">Borrar</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="btnSigModalCancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSigModalApply">Aplicar firma</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1347,7 +1564,7 @@
 
   function defaultState() {
     return {
-      folio: '008160',
+      folio: '',
       empresa: '',
       topChecks: { spot: false, enlace: false, reemplazo: false },
       patente: '',
@@ -1473,7 +1690,7 @@
             <input type="text" class="datos-input" data-col="${colKey}" data-colfield="gamaRut">
             <div class="sig-row">
               <span class="datos-label" style="margin:0;">Firma:</span>
-              <button type="button" class="mini-link sig-clear-btn" data-clear-sig="${colKey}-gama">Borrar</button>
+              <span class="sig-clear-btn" style="display:inline-flex;gap:4px;"><button type="button" class="mini-link" data-expand-sig="${colKey}-gama">Ampliar</button><button type="button" class="mini-link" data-clear-sig="${colKey}-gama">Borrar</button></span>
             </div>
             <div class="sig-pad-wrap">
               <canvas class="sig-canvas" id="sig-${colKey}-gama" data-col="${colKey}" data-sigkey="gamaSig"></canvas>
@@ -1487,7 +1704,7 @@
             <input type="text" class="datos-input" data-col="${colKey}" data-colfield="clienteRut">
             <div class="sig-row">
               <span class="datos-label" style="margin:0;">Firma:</span>
-              <button type="button" class="mini-link sig-clear-btn" data-clear-sig="${colKey}-cliente">Borrar</button>
+              <span class="sig-clear-btn" style="display:inline-flex;gap:4px;"><button type="button" class="mini-link" data-expand-sig="${colKey}-cliente">Ampliar</button><button type="button" class="mini-link" data-clear-sig="${colKey}-cliente">Borrar</button></span>
             </div>
             <div class="sig-pad-wrap">
               <canvas class="sig-canvas" id="sig-${colKey}-cliente" data-col="${colKey}" data-sigkey="clienteSig"></canvas>
@@ -1657,6 +1874,7 @@
     });
     Object.values(sigPads).forEach(p => p.redraw());
     syncToolButtons();
+    if (typeof updateFieldWarnings === 'function') updateFieldWarnings();
   }
 
   function saveToStorage() {
@@ -1791,6 +2009,247 @@
     }
   });
 
+  // ---------------- Guía rápida (?) ----------------
+  const helpModal = document.getElementById('helpModal');
+  document.getElementById('btnHelp').addEventListener('click', () => helpModal.classList.add('open'));
+  document.getElementById('btnCloseHelp').addEventListener('click', () => helpModal.classList.remove('open'));
+  helpModal.addEventListener('click', (e) => {
+    if (e.target === helpModal) helpModal.classList.remove('open');
+  });
+
+  // ---------------- Validación suave de fecha y hora ----------------
+  function isValidDateStr(val) {
+    const v = (val || '').trim();
+    if (!v) return true;
+    const m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(v);
+    if (!m) return false;
+    const d = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10);
+    const y = parseInt(m[3], 10);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return false;
+    const dt = new Date(y, mo - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+  }
+
+  function isValidTimeStr(val) {
+    const v = (val || '').trim();
+    if (!v) return true;
+    const m = /^(\d{1,2}):(\d{2})$/.exec(v);
+    if (!m) return false;
+    const h = parseInt(m[1], 10);
+    const mi = parseInt(m[2], 10);
+    return h >= 0 && h <= 23 && mi >= 0 && mi <= 59;
+  }
+
+  function updateFieldWarnings() {
+    document.querySelectorAll('[data-colfield="fecha"]').forEach(el => {
+      el.classList.toggle('input-warn', !isValidDateStr(el.value));
+    });
+    document.querySelectorAll('[data-colfield="hora"]').forEach(el => {
+      el.classList.toggle('input-warn', !isValidTimeStr(el.value));
+    });
+  }
+
+  function getExportWarnings() {
+    const warnings = [];
+    if (!(state.folio || '').trim()) {
+      warnings.push('Falta completar el campo N° de acta o referencia.');
+    }
+    if (!(state.patente || '').trim()) {
+      warnings.push('Falta completar la Patente del vehículo.');
+    }
+    const hasAnySig = Boolean(
+      state.entrega.gamaSig || state.entrega.clienteSig ||
+      state.devolucion.gamaSig || state.devolucion.clienteSig
+    );
+    if (!hasAnySig) {
+      warnings.push('El acta no tiene ninguna firma registrada.');
+    }
+    ['entrega', 'devolucion'].forEach(col => {
+      const label = col === 'entrega' ? 'Entrega' : 'Devolución';
+      if (!isValidDateStr(state[col].fecha)) {
+        warnings.push(`La fecha de ${label} no parece válida (usa DD-MM-AAAA).`);
+      }
+      if (!isValidTimeStr(state[col].hora)) {
+        warnings.push(`La hora de ${label} no parece válida (usa HH:MM).`);
+      }
+    });
+    return warnings;
+  }
+
+  const warnModal = document.getElementById('warnModal');
+  const warnList = document.getElementById('warnList');
+  let pendingWarnAction = null;
+
+  function confirmWithSoftWarnings(actionFn) {
+    updateFieldWarnings();
+    const warnings = getExportWarnings();
+    if (warnings.length === 0) {
+      actionFn();
+      return;
+    }
+    warnList.innerHTML = warnings.map(w => `<li>${w}</li>`).join('');
+    pendingWarnAction = actionFn;
+    warnModal.classList.add('open');
+  }
+
+  document.getElementById('btnWarnBack').addEventListener('click', () => {
+    pendingWarnAction = null;
+    warnModal.classList.remove('open');
+  });
+  document.getElementById('btnWarnProceed').addEventListener('click', () => {
+    const fn = pendingWarnAction;
+    pendingWarnAction = null;
+    warnModal.classList.remove('open');
+    if (typeof fn === 'function') fn();
+  });
+  warnModal.addEventListener('click', (e) => {
+    if (e.target === warnModal) {
+      pendingWarnAction = null;
+      warnModal.classList.remove('open');
+    }
+  });
+
+  // ---------------- Modal de firma ampliada ----------------
+  const sigModal = document.getElementById('sigModal');
+  const sigModalCanvas = document.getElementById('sigModalCanvas');
+  const sigModalTitle = document.getElementById('sigModalTitle');
+  const smCtx = sigModalCanvas.getContext('2d');
+  let smDrawing = false;
+  let smTarget = null; // { colKey, sigKey, padId }
+  let smHasInk = false;
+
+  function resizeSigModalCanvas(existingDataUrl) {
+    const rect = sigModalCanvas.getBoundingClientRect();
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    const w = Math.max(Math.round(rect.width), 200);
+    const h = Math.max(Math.round(rect.height), 140);
+    sigModalCanvas.width = w * dpr;
+    sigModalCanvas.height = h * dpr;
+    smCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    smCtx.clearRect(0, 0, w, h);
+    smCtx.strokeStyle = '#0b3a82';
+    smCtx.lineWidth = 2.6;
+    smCtx.lineCap = 'round';
+    smCtx.lineJoin = 'round';
+    smHasInk = false;
+    if (existingDataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        smCtx.drawImage(img, 0, 0, w, h);
+        smHasInk = true;
+      };
+      img.src = existingDataUrl;
+    }
+  }
+
+  function openSigModal(colKey, who) {
+    const sigKey = who === 'gama' ? 'gamaSig' : 'clienteSig';
+    const colLabel = colKey === 'entrega' ? 'Entrega' : 'Devolución';
+    const whoLabel = who === 'gama' ? 'Por Gama Mobility' : 'Usuario / Cliente';
+    smTarget = { colKey, sigKey, padId: `sig-${colKey}-${who}` };
+    sigModalTitle.textContent = `Firma — ${whoLabel} (${colLabel})`;
+    sigModal.classList.add('open');
+    setTimeout(() => resizeSigModalCanvas(state[colKey][sigKey]), 20);
+  }
+
+  function getSmPos(e) {
+    const r = sigModalCanvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - r.left, y: cy - r.top };
+  }
+  sigModalCanvas.addEventListener('mousedown', (e) => {
+    smDrawing = true;
+    smHasInk = true;
+    const p = getSmPos(e);
+    smCtx.beginPath();
+    smCtx.moveTo(p.x, p.y);
+    smCtx.lineTo(p.x + 0.2, p.y + 0.2);
+    smCtx.stroke();
+  });
+  sigModalCanvas.addEventListener('mousemove', (e) => {
+    if (!smDrawing) return;
+    const p = getSmPos(e);
+    smCtx.lineTo(p.x, p.y);
+    smCtx.stroke();
+  });
+  window.addEventListener('mouseup', () => { smDrawing = false; });
+  sigModalCanvas.addEventListener('touchstart', (e) => {
+    smDrawing = true;
+    smHasInk = true;
+    const p = getSmPos(e);
+    smCtx.beginPath();
+    smCtx.moveTo(p.x, p.y);
+    smCtx.lineTo(p.x + 0.2, p.y + 0.2);
+    smCtx.stroke();
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  sigModalCanvas.addEventListener('touchmove', (e) => {
+    if (!smDrawing) return;
+    const p = getSmPos(e);
+    smCtx.lineTo(p.x, p.y);
+    smCtx.stroke();
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchend', () => { smDrawing = false; });
+
+  document.getElementById('btnSigModalClear').addEventListener('click', () => {
+    const r = sigModalCanvas.getBoundingClientRect();
+    smCtx.clearRect(0, 0, r.width, r.height);
+    smHasInk = false;
+  });
+  document.getElementById('btnSigModalCancel').addEventListener('click', () => {
+    sigModal.classList.remove('open');
+    smTarget = null;
+  });
+  document.getElementById('btnSigModalApply').addEventListener('click', () => {
+    if (smTarget) {
+      try {
+        state[smTarget.colKey][smTarget.sigKey] = smHasInk ? sigModalCanvas.toDataURL('image/png') : '';
+      } catch (_) {}
+      if (sigPads[smTarget.padId]) sigPads[smTarget.padId].redraw();
+      autoSave();
+      showToast(smHasInk ? 'Firma aplicada' : 'Firma borrada');
+    }
+    sigModal.classList.remove('open');
+    smTarget = null;
+  });
+  sigModal.addEventListener('click', (e) => {
+    if (e.target === sigModal) {
+      sigModal.classList.remove('open');
+      smTarget = null;
+    }
+  });
+
+  // Botón "Ampliar" en cada recuadro de firma
+  document.addEventListener('click', (e) => {
+    const expandBtn = e.target.closest('[data-expand-sig]');
+    if (!expandBtn) return;
+    const [colKey, who] = expandBtn.dataset.expandSig.split('-');
+    openSigModal(colKey, who);
+  });
+
+  // En pantallas táctiles / móviles, al tocar el recuadro de firma se abre el panel ampliado automáticamente
+  document.querySelectorAll('.sig-canvas').forEach(canvas => {
+    canvas.addEventListener('touchstart', (e) => {
+      if (window.matchMedia('(max-width: 820px)').matches) {
+        if (e.cancelable) e.preventDefault();
+        const colKey = canvas.dataset.col;
+        const who = canvas.dataset.sigkey === 'gamaSig' ? 'gama' : 'cliente';
+        openSigModal(colKey, who);
+      }
+    }, { passive: false });
+  });
+
+  // Revalidar fechas y horas en vivo al escribir y al cargar
+  document.addEventListener('input', (e) => {
+    if (e.target.dataset && (e.target.dataset.colfield === 'fecha' || e.target.dataset.colfield === 'hora')) {
+      updateFieldWarnings();
+    }
+  });
+  updateFieldWarnings();
+
   // Toolbar buttons
   document.getElementById('btnSave').addEventListener('click', () => {
     const ok = saveToStorage();
@@ -1892,7 +2351,7 @@
     }
   }
 
-  document.getElementById('btnExportPng').addEventListener('click', async () => {
+  async function runExportPng() {
     const page = document.getElementById('actaPage');
     if (typeof window.html2canvas !== 'function') {
       showToast('Descarga PNG no disponible sin conexión; usa Imprimir / PDF');
@@ -1914,6 +2373,9 @@
     } catch (_) {
       showToast('No se pudo generar el PNG; usa Imprimir / PDF');
     }
+  }
+  document.getElementById('btnExportPng').addEventListener('click', () => {
+    confirmWithSoftWarnings(runExportPng);
   });
 
   function buildShareSummary() {
@@ -1940,7 +2402,7 @@
     return lines.join('\n');
   }
 
-  document.getElementById('btnShareWa').addEventListener('click', async () => {
+  async function runShareWa() {
     const summary = buildShareSummary();
     const page = document.getElementById('actaPage');
     const pat = (state.patente || 'acta').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -1973,6 +2435,9 @@
     const waUrl = `https://wa.me/?text=${encodeURIComponent(summary)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showToast('Abriendo WhatsApp con el resumen del acta');
+  }
+  document.getElementById('btnShareWa').addEventListener('click', () => {
+    confirmWithSoftWarnings(runShareWa);
   });
 
   // Clear modal
