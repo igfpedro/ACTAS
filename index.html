@@ -1597,7 +1597,7 @@
       <li><b>Firmas:</b> Dibuja con el dedo o mouse. En celular puedes tocar <b>Ampliar</b> (o el recuadro de firma) para firmar más cómodo en pantalla grande.</li>
       <li><b>Guardar:</b> Guarda el acta en este dispositivo y la archiva en <b>Mis actas</b> usando su <b>N°</b> (si repites el mismo <b>N°</b>, la actualiza).</li>
       <li><b>Mis actas:</b> Abre tu historial local con buscador por <b>N°</b>, <b>Patente</b> o <b>Empresa</b> para volver a abrir o borrar actas guardadas.</li>
-      <li><b>Pasar acta:</b> Genera un enlace editable con los datos, casillas, observaciones y marcas de daños (sin firmas) para que otro colega continúe el acta o complete la Devolución.</li>
+      <li><b>Pasar acta:</b> Genera un enlace editable más corto (sin firmas) para enviar por WhatsApp o copiar. Si recibes un enlace y no te abre la app instalada, cópialo y pégalo dentro de <b>Pasar acta → Cargar acta</b>.</li>
       <li><b>Compartir:</b> Envía el acta por WhatsApp o Gmail junto al nombre o número escrito en <b>N°</b>.</li>
       <li><b>Descargar PNG:</b> Guarda una imagen completa del acta para enviar a clientes.</li>
       <li><b>Imprimir / PDF:</b> Ajustado a una hoja <b>Letter</b> (ideal desde computador).</li>
@@ -1663,12 +1663,21 @@
 <div class="modal-backdrop" id="editLinkModal">
   <div class="modal-card" style="max-width:480px;">
     <h3>Pasar acta (enlace editable)</h3>
-    <p style="margin-bottom:8px;">Comparte este enlace para que otro colega abra exactamente esta acta con sus datos, casillas, observaciones y marcas de daños, lista para editar o completar la Devolución. <b>Las firmas no se incluyen</b> en el enlace para mantenerlo corto.</p>
-    <textarea id="editLinkOutput" readonly style="width:100%;height:78px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:11.5px;font-family:monospace;resize:none;word-break:break-all;"></textarea>
-    <div id="editLinkMeta" style="font-size:11px;color:#64748b;margin:4px 0 12px;"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn" id="btnCloseEditLink">Cerrar</button>
+    <p style="margin-bottom:8px;">Comparte este enlace para que otro colega abra esta acta con sus datos, casillas, observaciones y marcas de daños, lista para editar o completar la Devolución. <b>Las firmas no se incluyen</b> para mantenerlo corto.</p>
+    <textarea id="editLinkOutput" readonly style="width:100%;height:74px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:11.5px;font-family:monospace;resize:none;word-break:break-all;"></textarea>
+    <div id="editLinkMeta" style="font-size:11px;color:#64748b;margin:4px 0 10px;"></div>
+    <div class="modal-actions" style="justify-content:flex-start;margin-bottom:14px;">
       <button type="button" class="btn btn-primary" id="btnCopyEditLink">Copiar enlace</button>
+      <button type="button" class="btn btn-whatsapp" id="btnWaEditLink">Enviar por WhatsApp</button>
+    </div>
+    <div style="border-top:1px solid #e2e8f0;padding-top:10px;">
+      <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:4px;">¿Recibiste un acta por WhatsApp?</div>
+      <p style="font-size:11.5px;color:#475569;margin-bottom:6px;">Si al tocar el enlace no te abrió la app instalada, copia el mensaje o enlace de WhatsApp y pégalo aquí:</p>
+      <textarea id="importLinkInput" placeholder="Pega aquí el enlace o mensaje recibido..." style="width:100%;height:60px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:11.5px;font-family:monospace;resize:none;word-break:break-all;"></textarea>
+      <div class="modal-actions" style="margin-top:8px;">
+        <button type="button" class="btn" id="btnCloseEditLink">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnImportLink">Cargar acta</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2949,12 +2958,51 @@
     if (!e.target.closest('.more-wrap')) closeMoreMenu();
   });
 
-  // ---------------- Pasar acta: enlace editable (#d=...) sin firmas ----------------
+  // ---------------- Pasar acta: enlace editable compacto (#d=...) sin firmas ----------------
+  function compactColumnForShare(col) {
+    if (!col || typeof col !== 'object') return null;
+    const out = {};
+    for (const [k, v] of Object.entries(col)) {
+      if (k === 'gamaSig' || k === 'clienteSig') continue;
+      if (typeof v === 'string') {
+        if (v !== '') out[k] = v;
+      } else if (Array.isArray(v)) {
+        if (v.length > 0) out[k] = v;
+      } else if (v && typeof v === 'object') {
+        const sub = {};
+        for (const [sk, sv] of Object.entries(v)) {
+          if (sv !== '' && sv !== null && sv !== undefined && sv !== false) sub[sk] = sv;
+        }
+        if (Object.keys(sub).length > 0) out[k] = sub;
+      } else if (v) {
+        out[k] = v;
+      }
+    }
+    return Object.keys(out).length > 0 ? out : null;
+  }
+
+  function compactStateForShare(st) {
+    const out = {};
+    for (const k of ['folio', 'empresa', 'patente', 'marca', 'modelo', 'patenteTitular', 'os']) {
+      if (st[k]) out[k] = st[k];
+    }
+    if (st.topChecks) {
+      const tc = {};
+      for (const [k, v] of Object.entries(st.topChecks)) {
+        if (v) tc[k] = true;
+      }
+      if (Object.keys(tc).length > 0) out.topChecks = tc;
+    }
+    const ent = compactColumnForShare(st.entrega);
+    if (ent) out.entrega = ent;
+    const dev = compactColumnForShare(st.devolucion);
+    if (dev) out.devolucion = dev;
+    return out;
+  }
+
   function encodeShareState(st) {
-    const clean = JSON.parse(JSON.stringify(st));
-    if (clean.entrega) { clean.entrega.gamaSig = ''; clean.entrega.clienteSig = ''; }
-    if (clean.devolucion) { clean.devolucion.gamaSig = ''; clean.devolucion.clienteSig = ''; }
-    const json = JSON.stringify(clean);
+    const compact = compactStateForShare(st);
+    const json = JSON.stringify(compact);
     const bytes = new TextEncoder().encode(json);
     let bin = '';
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -2962,13 +3010,25 @@
   }
 
   function decodeShareState(b64url) {
-    const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+    const cleaned = (b64url || '').replace(/\s+/g, '');
+    if (!cleaned) throw new Error('Token vacío');
+    const b64 = cleaned.replace(/-/g, '+').replace(/_/g, '/');
     const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
     const bin = atob(b64 + pad);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const json = new TextDecoder().decode(bytes);
     return JSON.parse(json);
+  }
+
+  function extractShareToken(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const text = raw.trim();
+    const m = text.match(/#d=([A-Za-z0-9\-_]+)/);
+    if (m && m[1]) return m[1];
+    const m2 = text.match(/^([A-Za-z0-9\-_]{16,})$/);
+    if (m2 && m2[1]) return m2[1];
+    return '';
   }
 
   function applyLoadedState(parsed) {
@@ -2980,9 +3040,42 @@
     return true;
   }
 
+  function persistCurrentToHistory() {
+    const record = {
+      key: makeRecordKey(state),
+      folio: (state.folio || '').trim(),
+      patente: (state.patente || '').trim(),
+      empresa: (state.empresa || '').trim(),
+      marca: (state.marca || '').trim(),
+      modelo: (state.modelo || '').trim(),
+      updatedAt: Date.now(),
+      data: cloneState(state)
+    };
+    return putHistoryRecord(record);
+  }
+
+  function loadActaFromRawLink(rawInput, opts) {
+    const options = opts || {};
+    const token = extractShareToken(rawInput);
+    if (!token) return { ok: false, reason: 'missing' };
+    try {
+      const parsed = decodeShareState(token);
+      if (!applyLoadedState(parsed)) return { ok: false, reason: 'invalid' };
+      saveToStorage();
+      persistCurrentToHistory();
+      if (options.clearHash && history && history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      return { ok: true };
+    } catch (_) {
+      return { ok: false, reason: 'corrupt' };
+    }
+  }
+
   const editLinkModal = document.getElementById('editLinkModal');
   const editLinkOutput = document.getElementById('editLinkOutput');
   const editLinkMeta = document.getElementById('editLinkMeta');
+  const importLinkInput = document.getElementById('importLinkInput');
 
   document.getElementById('btnEditLink').addEventListener('click', () => {
     try {
@@ -2990,7 +3083,8 @@
       const base = location.href.split('#')[0];
       const url = `${base}#d=${token}`;
       editLinkOutput.value = url;
-      editLinkMeta.textContent = `Largo del enlace: ${url.length} caracteres (firmas omitidas)`;
+      editLinkMeta.textContent = `Largo del enlace: ${url.length} caracteres (compactado, sin firmas)`;
+      if (importLinkInput) importLinkInput.value = '';
       editLinkModal.classList.add('open');
       editLinkOutput.focus();
       editLinkOutput.select();
@@ -3024,27 +3118,62 @@
     showToast(copied ? 'Enlace copiado para pasar el acta' : 'Selecciona y copia el enlace manualmente');
   });
 
+  document.getElementById('btnWaEditLink').addEventListener('click', () => {
+    const url = editLinkOutput.value || '';
+    if (!url) return;
+    const label = [state.folio ? `Nº ${state.folio}` : '', state.patente ? state.patente : ''].filter(Boolean).join(' - ');
+    const msg = `Acta Gama Mobility${label ? ' (' + label + ')' : ''}\n\n${url}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    showToast('Abriendo WhatsApp con el enlace editable');
+  });
+
+  document.getElementById('btnImportLink').addEventListener('click', () => {
+    const raw = (importLinkInput && importLinkInput.value) || '';
+    if (!raw.trim()) {
+      showToast('Pega primero el enlace o mensaje recibido');
+      return;
+    }
+    const res = loadActaFromRawLink(raw, { clearHash: false });
+    if (!res.ok) {
+      showToast('No se pudo leer el enlace: verifica que esté completo');
+      return;
+    }
+    renderAll();
+    editLinkModal.classList.remove('open');
+    showToast('Acta cargada y guardada en Mis actas (sin firmas)');
+  });
+
   function tryLoadFromHash() {
     const h = window.location.hash || '';
-    if (!h.startsWith('#d=')) return false;
-    try {
-      const parsed = decodeShareState(h.slice(3));
-      if (applyLoadedState(parsed)) {
-        saveToStorage();
-        if (history && history.replaceState) {
-          history.replaceState(null, '', location.pathname + location.search);
-        }
-        return true;
-      }
-    } catch (_) {}
-    return false;
+    if (!h.startsWith('#d=')) return { attempted: false, ok: false };
+    const res = loadActaFromRawLink(h, { clearHash: true });
+    return { attempted: true, ok: res.ok };
   }
 
   // Init
-  const loadedFromLink = tryLoadFromHash();
-  if (!loadedFromLink) loadFromStorage();
+  const hashResult = tryLoadFromHash();
+  if (!hashResult.ok) loadFromStorage();
   document.querySelectorAll('.sig-canvas').forEach(initSignaturePad);
   renderAll();
+  if (hashResult.attempted) {
+    setTimeout(() => {
+      showToast(hashResult.ok
+        ? 'Acta cargada desde enlace y guardada en Mis actas'
+        : 'El enlace llegó incompleto o dañado. Pídelo nuevamente o pégalo en Pasar acta.');
+    }, 250);
+  }
+
+  window.addEventListener('hashchange', () => {
+    const res = tryLoadFromHash();
+    if (!res.attempted) return;
+    if (res.ok) {
+      renderAll();
+      showToast('Acta cargada desde enlace y guardada en Mis actas');
+    } else {
+      showToast('El enlace llegó incompleto o dañado. Pídelo nuevamente o pégalo en Pasar acta.');
+    }
+  });
 
   let resizeTimer = null;
   window.addEventListener('resize', () => {
