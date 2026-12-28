@@ -1057,12 +1057,27 @@
     color: #64748b;
   }
 
-  /* Toolbar compacta en pantallas móviles */
+  /* Contenedor de acciones secundarias (en línea en escritorio, menú "Más" en móvil) */
+  .more-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-more {
+    display: none;
+  }
+  .more-menu {
+    display: contents;
+  }
+
+  /* Toolbar compacta en pantallas móviles con menú desplegable "Más" */
   @media screen and (max-width: 720px) {
     .toolbar {
-      padding: 6px 8px;
+      padding: 6px 10px;
       flex-wrap: nowrap;
       gap: 6px;
+      justify-content: space-between;
     }
     .toolbar-left {
       flex: 0 0 auto;
@@ -1073,25 +1088,49 @@
     }
     .toolbar-right {
       flex: 1 1 auto;
+      justify-content: flex-end;
       flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      gap: 5px;
-      padding-bottom: 1px;
-    }
-    .toolbar-right::-webkit-scrollbar {
-      display: none;
+      gap: 6px;
     }
     .toolbar-right .btn {
-      font-size: 11px;
-      padding: 5px 8px;
+      font-size: 12px;
+      padding: 6px 10px;
       flex-shrink: 0;
     }
     .btn-help {
-      width: 26px;
-      height: 26px;
-      font-size: 12px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+    }
+    .btn-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .more-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 178px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 6px;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      z-index: 80;
+    }
+    .more-menu.open {
+      display: flex;
+    }
+    .more-menu .btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      justify-content: flex-start;
     }
   }
 
@@ -1435,12 +1474,18 @@
 
   </div>
   <div class="toolbar-right">
-    <button type="button" class="btn" id="btnHistory">Mis actas</button>
     <button type="button" class="btn" id="btnSave">Guardar</button>
     <button type="button" class="btn btn-whatsapp" id="btnShareWa">Compartir</button>
-    <button type="button" class="btn btn-danger" id="btnClear">Limpiar todo</button>
-    <button type="button" class="btn" id="btnExportPng">Descargar PNG</button>
-    <button type="button" class="btn btn-primary" id="btnPrint">Imprimir / PDF</button>
+    <div class="more-wrap">
+      <button type="button" class="btn btn-more" id="btnMoreMenu" aria-haspopup="true" aria-expanded="false">Más ▾</button>
+      <div class="more-menu" id="moreMenu">
+        <button type="button" class="btn" id="btnHistory">Mis actas</button>
+        <button type="button" class="btn" id="btnEditLink" title="Copiar enlace editable para otro colega (sin firmas)">Pasar acta</button>
+        <button type="button" class="btn" id="btnExportPng">Descargar PNG</button>
+        <button type="button" class="btn btn-primary" id="btnPrint">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="btnClear">Limpiar todo</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1550,11 +1595,14 @@
       <li><b>Casillas:</b> Toca cada recuadro para alternar entre <b>/</b> (Sí), <b>X</b> (No) y en blanco (No aplica).</li>
       <li><b>Daños del vehículo:</b> Elige <b>O Abolladura</b>, <b>— Raya</b> o <b>X Picadura</b> en la leyenda y toca sobre el vehículo. Para quitar una marca, tócala directamente.</li>
       <li><b>Firmas:</b> Dibuja con el dedo o mouse. En celular puedes tocar <b>Ampliar</b> (o el recuadro de firma) para firmar más cómodo en pantalla grande.</li>
-      <li><b>Guardar:</b> Respalda los cambios en tu dispositivo (además se guarda automáticamente).</li>
+      <li><b>Guardar:</b> Guarda el acta en este dispositivo y la archiva en <b>Mis actas</b> usando su <b>N°</b> (si repites el mismo <b>N°</b>, la actualiza).</li>
+      <li><b>Mis actas:</b> Abre tu historial local con buscador por <b>N°</b>, <b>Patente</b> o <b>Empresa</b> para volver a abrir o borrar actas guardadas.</li>
+      <li><b>Pasar acta:</b> Genera un enlace editable con los datos, casillas, observaciones y marcas de daños (sin firmas) para que otro colega continúe el acta o complete la Devolución.</li>
       <li><b>Compartir:</b> Envía el acta por WhatsApp o Gmail junto al nombre o número escrito en <b>N°</b>.</li>
       <li><b>Descargar PNG:</b> Guarda una imagen completa del acta para enviar a clientes.</li>
       <li><b>Imprimir / PDF:</b> Ajustado a una hoja <b>Letter</b> (ideal desde computador).</li>
-      <li><b>Limpiar todo:</b> Borra el acta para empezar una nueva.</li>
+      <li><b>Limpiar todo:</b> Borra el acta actual para empezar una nueva.</li>
+      <li><b>En celular:</b> Usa el botón <b>Más ▾</b> de la barra superior para abrir todas estas opciones sin cortar ningún texto.</li>
     </ul>
     <p class="help-note">Tus datos se guardan solo en tu dispositivo; nadie más los ve hasta que compartes el acta.</p>
     <div class="modal-actions">
@@ -1607,6 +1655,20 @@
     <div class="hist-foot">
       <span>Guardado solo en este dispositivo</span>
       <span id="histCount"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pasar acta (enlace editable sin firmas) -->
+<div class="modal-backdrop" id="editLinkModal">
+  <div class="modal-card" style="max-width:480px;">
+    <h3>Pasar acta (enlace editable)</h3>
+    <p style="margin-bottom:8px;">Comparte este enlace para que otro colega abra exactamente esta acta con sus datos, casillas, observaciones y marcas de daños, lista para editar o completar la Devolución. <b>Las firmas no se incluyen</b> en el enlace para mantenerlo corto.</p>
+    <textarea id="editLinkOutput" readonly style="width:100%;height:78px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:11.5px;font-family:monospace;resize:none;word-break:break-all;"></textarea>
+    <div id="editLinkMeta" style="font-size:11px;color:#64748b;margin:4px 0 12px;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnCloseEditLink">Cerrar</button>
+      <button type="button" class="btn btn-primary" id="btnCopyEditLink">Copiar enlace</button>
     </div>
   </div>
 </div>
@@ -2619,6 +2681,7 @@
         state.entrega = Object.assign(defaultColumnState(), parsed.entrega || {});
         state.devolucion = Object.assign(defaultColumnState(), parsed.devolucion || {});
         renderAll();
+  if (loadedFromLink) showToast('Acta cargada desde enlace compartido');
         saveToStorage();
         historyModal.classList.remove('open');
         showToast(rec.folio ? `Acta Nº ${rec.folio} cargada` : 'Acta cargada');
@@ -2867,8 +2930,119 @@
     showToast('Formulario limpiado');
   });
 
+  // ---------------- Menú desplegable "Más" en móvil ----------------
+  const btnMoreMenu = document.getElementById('btnMoreMenu');
+  const moreMenu = document.getElementById('moreMenu');
+  function closeMoreMenu() {
+    moreMenu.classList.remove('open');
+    btnMoreMenu.setAttribute('aria-expanded', 'false');
+  }
+  btnMoreMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = moreMenu.classList.toggle('open');
+    btnMoreMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  moreMenu.addEventListener('click', (e) => {
+    if (e.target.closest('button')) closeMoreMenu();
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.more-wrap')) closeMoreMenu();
+  });
+
+  // ---------------- Pasar acta: enlace editable (#d=...) sin firmas ----------------
+  function encodeShareState(st) {
+    const clean = JSON.parse(JSON.stringify(st));
+    if (clean.entrega) { clean.entrega.gamaSig = ''; clean.entrega.clienteSig = ''; }
+    if (clean.devolucion) { clean.devolucion.gamaSig = ''; clean.devolucion.clienteSig = ''; }
+    const json = JSON.stringify(clean);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeShareState(b64url) {
+    const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  }
+
+  function applyLoadedState(parsed) {
+    if (!parsed || typeof parsed !== 'object') return false;
+    state = Object.assign(defaultState(), parsed);
+    state.topChecks = Object.assign({ spot: false, enlace: false, reemplazo: false }, parsed.topChecks || {});
+    state.entrega = Object.assign(defaultColumnState(), parsed.entrega || {});
+    state.devolucion = Object.assign(defaultColumnState(), parsed.devolucion || {});
+    return true;
+  }
+
+  const editLinkModal = document.getElementById('editLinkModal');
+  const editLinkOutput = document.getElementById('editLinkOutput');
+  const editLinkMeta = document.getElementById('editLinkMeta');
+
+  document.getElementById('btnEditLink').addEventListener('click', () => {
+    try {
+      const token = encodeShareState(state);
+      const base = location.href.split('#')[0];
+      const url = `${base}#d=${token}`;
+      editLinkOutput.value = url;
+      editLinkMeta.textContent = `Largo del enlace: ${url.length} caracteres (firmas omitidas)`;
+      editLinkModal.classList.add('open');
+      editLinkOutput.focus();
+      editLinkOutput.select();
+    } catch (_) {
+      showToast('No se pudo generar el enlace editable');
+    }
+  });
+
+  document.getElementById('btnCloseEditLink').addEventListener('click', () => {
+    editLinkModal.classList.remove('open');
+  });
+  editLinkModal.addEventListener('click', (e) => {
+    if (e.target === editLinkModal) editLinkModal.classList.remove('open');
+  });
+
+  document.getElementById('btnCopyEditLink').addEventListener('click', async () => {
+    const val = editLinkOutput.value || '';
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(val);
+        copied = true;
+      } catch (_) {}
+    }
+    if (!copied) {
+      try {
+        editLinkOutput.select();
+        copied = document.execCommand('copy');
+      } catch (_) {}
+    }
+    showToast(copied ? 'Enlace copiado para pasar el acta' : 'Selecciona y copia el enlace manualmente');
+  });
+
+  function tryLoadFromHash() {
+    const h = window.location.hash || '';
+    if (!h.startsWith('#d=')) return false;
+    try {
+      const parsed = decodeShareState(h.slice(3));
+      if (applyLoadedState(parsed)) {
+        saveToStorage();
+        if (history && history.replaceState) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   // Init
-  loadFromStorage();
+  const loadedFromLink = tryLoadFromHash();
+  if (!loadedFromLink) loadFromStorage();
   document.querySelectorAll('.sig-canvas').forEach(initSignaturePad);
   renderAll();
 
